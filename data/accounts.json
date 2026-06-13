@@ -1,0 +1,58 @@
+{
+    "TEST001": {
+        "name": "Test User",
+        "balance": 100.0,
+        "history": [
+            {
+                "type": "deposit",
+                "account": "TEST001",
+                "amount": 100.0,
+                "date": "2026-06-14 02:03:45"
+            }
+        ]
+    },
+    "ACC001": {
+        "name": "Vigneshraj",
+        "balance": 6500.0,
+        "history": [
+            {
+                "type": "deposit",
+                "account": "ACC001",
+                "amount": 10000.0,
+                "date": "2026-06-14 02:03:56"
+            },
+            {
+                "type": "withdraw",
+                "account": "ACC001",
+                "amount": 3500.0,
+                "date": "2026-06-14 02:19:00"
+            }
+        ]
+    },
+    "ACC002": {
+        "name": "Shiv Akash",
+        "balance": 15000.0,
+        "history": [
+            {
+                "type": "deposit",
+                "account": "ACC002",
+                "amount": 15000.0,
+                "date": "2026-06-14 02:04:18",
+                "note": "Initial deposit"
+            }
+        ]
+    },
+    "ACC003": {
+        "name": "Sai Amitesh",
+        "balance": 12000.0,
+        "history": [
+            {
+                "type": "deposit",
+                "account": "ACC003",
+                "amount": 12000.0,
+                "date": "2026-06-14 02:04:48",
+                "note": "Initial deposit"
+            }
+        ]
+    }
+}

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}All Transactions{% endblock %}
+{% block page_title %}All Transactions{% endblock %}
+
+{% block content %}
+<div class="page-header mb-4">
+    <h1 class="h2 fw-bold mb-1">All Transactions</h1>
+    <p class="text-muted mb-0">Complete transaction log across all accounts</p>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card stat-card-info">
+            <div class="stat-icon"><i class="bi bi-receipt"></i></div>
+            <div class="stat-content">
+                <span class="stat-label">Total Transactions</span>
+                <span class="stat-value">{{ total_count }}</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card stat-card-success">
+            <div class="stat-icon"><i class="bi bi-plus-circle"></i></div>
+            <div class="stat-content">
+                <span class="stat-label">Deposits</span>
+                <span class="stat-value">{{ breakdown.deposit }}</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card stat-card-primary">
+            <div class="stat-icon"><i class="bi bi-dash-circle"></i></div>
+            <div class="stat-content">
+                <span class="stat-label">Withdrawals</span>
+                <span class="stat-value">{{ breakdown.withdraw }}</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card stat-card-warning">
+            <div class="stat-icon"><i class="bi bi-send"></i></div>
+            <div class="stat-content">
+                <span class="stat-label">Transfers</span>
+                <span class="stat-value">{{ breakdown.transfer }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-white border-0 pt-4 px-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h5 class="card-title mb-0 fw-semibold">
+            <i class="bi bi-journal-text"></i> Combined Transaction History
+        </h5>
+        <a href="{{ url_for('transaction_history') }}" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-funnel"></i> Filter by Account
+        </a>
+    </div>
+    <div class="card-body px-4 pb-4">
+        {% if transactions %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Date & Time</th>
+                        <th>Type</th>
+                        <th>Account Holder</th>
+                        <th>Account</th>
+                        <th>Details</th>
+                        <th class="text-end">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for txn in transactions %}
+                    <tr>
+                        <td class="text-muted">{{ loop.index }}</td>
+                        <td class="text-muted small">{{ txn.date }}</td>
+                        <td><span class="badge txn-badge txn-{{ txn.type }}">{{ txn.type|capitalize }}</span></td>
+                        <td>{{ txn.holder_name or '—' }}</td>
+                        <td>
+                            {% if txn.type == 'transfer' %}
+                                <span class="small">{{ txn.from }} → {{ txn.to }}</span>
+                            {% else %}
+                                <a href="{{ url_for('account_detail', acc_no=txn.account) }}" class="text-decoration-none fw-semibold">
+                                    {{ txn.account }}
+                                </a>
+                            {% endif %}
+                        </td>
+                        <td class="small text-muted">
+                            {% if txn.note %}{{ txn.note }}{% else %}—{% endif %}
+                        </td>
+                        <td class="text-end fw-semibold">₹{{ "{:,.2f}".format(txn.amount) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-inbox display-4 text-muted"></i>
+            <p class="text-muted mt-3 mb-0">No transactions recorded yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

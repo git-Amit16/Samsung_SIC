@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Transaction History{% endblock %}
+{% block page_title %}Transaction History{% endblock %}
+
+{% block content %}
+<div class="page-header mb-4">
+    <h1 class="h2 fw-bold mb-1">Transaction History</h1>
+    <p class="text-muted mb-0">View transactions for a specific account or all accounts</p>
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body p-4">
+        <form method="GET" action="{{ url_for('transaction_history') }}" class="row g-3 align-items-end">
+            <div class="col-md-8">
+                <label for="account" class="form-label fw-semibold">Filter by Account</label>
+                <select class="form-select" id="account" name="account">
+                    <option value="">All Accounts</option>
+                    {% for acc_no, label in accounts %}
+                    <option value="{{ acc_no }}" {% if acc_no == selected_account %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-funnel"></i> Filter</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-white border-0 pt-4 px-4">
+        {% if account %}
+        <h5 class="card-title mb-0 fw-semibold">
+            History for {{ account.name }} ({{ selected_account }})
+            <span class="badge bg-success ms-2">₹{{ "{:,.2f}".format(account.balance) }}</span>
+        </h5>
+        {% else %}
+        <h5 class="card-title mb-0 fw-semibold">All Transactions</h5>
+        {% endif %}
+    </div>
+    <div class="card-body px-4 pb-4">
+        {% set txns = history if history is not none else all_transactions %}
+        {% if txns %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Date & Time</th>
+                        <th>Type</th>
+                        <th>Account</th>
+                        <th>Details</th>
+                        <th class="text-end">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for txn in txns %}
+                    <tr>
+                        <td class="text-muted small">{{ txn.date }}</td>
+                        <td><span class="badge txn-badge txn-{{ txn.type }}">{{ txn.type|capitalize }}</span></td>
+                        <td>
+                            {% if txn.type == 'transfer' %}
+                                {{ txn.from }} → {{ txn.to }}
+                            {% else %}
+                                {{ txn.account }}
+                            {% endif %}
+                        </td>
+                        <td class="small">
+                            {% if txn.holder_name %}{{ txn.holder_name }}{% endif %}
+                            {% if txn.note %} — {{ txn.note }}{% endif %}
+                        </td>
+                        <td class="text-end fw-semibold">₹{{ "{:,.2f}".format(txn.amount) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">No transactions found.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

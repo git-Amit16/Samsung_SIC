@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Create Account{% endblock %}
+{% block page_title %}Create Account{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6 col-xl-5">
+        <div class="page-header mb-4 text-center">
+            <h1 class="h2 fw-bold mb-1">Create New Account</h1>
+            <p class="text-muted mb-0">Open a new bank account with an optional initial deposit</p>
+        </div>
+
+        <div class="card shadow-sm border-0 form-card">
+            <div class="card-body p-4 p-md-5">
+                <form method="POST" action="{{ url_for('create_account') }}" novalidate>
+                    <div class="mb-4">
+                        <label for="account_no" class="form-label fw-semibold">Account Number <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-hash"></i></span>
+                            <input type="text" class="form-control form-control-lg" id="account_no" name="account_no"
+                                   placeholder="e.g. ACC001" required autofocus>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="name" class="form-label fw-semibold">Account Holder Name <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-person"></i></span>
+                            <input type="text" class="form-control form-control-lg" id="name" name="name"
+                                   placeholder="Full name" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="initial_balance" class="form-label fw-semibold">Initial Balance</label>
+                        <div class="input-group">
+                            <span class="input-group-text">₹</span>
+                            <input type="number" class="form-control form-control-lg" id="initial_balance" name="initial_balance"
+                                   placeholder="0.00" min="0" step="0.01" value="0">
+                        </div>
+                        <div class="form-text">Optional starting balance for the new account.</div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-check-circle"></i> Create Account
+                        </button>
+                        <a href="{{ url_for('accounts_list') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

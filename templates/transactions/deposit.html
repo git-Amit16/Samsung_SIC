@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Deposit{% endblock %}
+{% block page_title %}Deposit Money{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6 col-xl-5">
+        <div class="page-header mb-4 text-center">
+            <div class="form-icon-circle bg-success-subtle text-success mx-auto mb-3">
+                <i class="bi bi-plus-circle-fill"></i>
+            </div>
+            <h1 class="h2 fw-bold mb-1">Deposit Money</h1>
+            <p class="text-muted mb-0">Add funds to an existing account</p>
+        </div>
+
+        <div class="card shadow-sm border-0 form-card">
+            <div class="card-body p-4 p-md-5">
+                <form method="POST" action="{{ url_for('deposit') }}" novalidate>
+                    <div class="mb-4">
+                        <label for="account_no" class="form-label fw-semibold">Select Account <span class="text-danger">*</span></label>
+                        <select class="form-select form-select-lg" id="account_no" name="account_no" required>
+                            <option value="">Choose account...</option>
+                            {% for acc_no, label in accounts %}
+                            <option value="{{ acc_no }}" {% if acc_no == selected_account %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="amount" class="form-label fw-semibold">Amount <span class="text-danger">*</span></label>
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text">₹</span>
+                            <input type="number" class="form-control" id="amount" name="amount"
+                                   placeholder="0.00" min="0.01" step="0.01" required autofocus>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg" onclick="return confirm('Confirm deposit?');">
+                            <i class="bi bi-check-circle"></i> Deposit
+                        </button>
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

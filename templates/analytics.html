@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics{% endblock %}
+{% block page_title %}Analytics & Insights{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="page-header mb-4">
+    <h1 class="h2 fw-bold mb-1">Analytics & Insights</h1>
+    <p class="text-muted mb-0">Balance trends, monthly analysis, and top customers</p>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white border-0 pt-4 px-4">
+                <h5 class="card-title mb-0 fw-semibold"><i class="bi bi-bar-chart-line"></i> Account Balance Trends</h5>
+            </div>
+            <div class="card-body px-4 pb-4">
+                <canvas id="balanceTrendChart" height="120"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white border-0 pt-4 px-4">
+                <h5 class="card-title mb-0 fw-semibold"><i class="bi bi-pie-chart"></i> Transaction Types</h5>
+            </div>
+            <div class="card-body px-4 pb-4 d-flex align-items-center justify-content-center">
+                <canvas id="typeBreakdownChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white border-0 pt-4 px-4">
+                <h5 class="card-title mb-0 fw-semibold"><i class="bi bi-calendar3"></i> Monthly Transaction Analysis</h5>
+            </div>
+            <div class="card-body px-4 pb-4">
+                <canvas id="monthlyAnalysisChart" height="80"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white border-0 pt-4 px-4">
+                <h5 class="card-title mb-0 fw-semibold"><i class="bi bi-trophy"></i> Top Customers</h5>
+            </div>
+            <div class="card-body px-4 pb-4">
+                {% if top_customers %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Rank</th>
+                                <th>Account</th>
+                                <th>Name</th>
+                                <th class="text-end">Balance</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for customer in top_customers %}
+                            <tr>
+                                <td><span class="badge bg-primary rounded-pill">{{ loop.index }}</span></td>
+                                <td><a href="{{ url_for('account_detail', acc_no=customer.account_no) }}">{{ customer.account_no }}</a></td>
+                                <td>{{ customer.name }}</td>
+                                <td class="text-end fw-bold text-success">₹{{ "{:,.2f}".format(customer.balance) }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">No customer data available.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white border-0 pt-4 px-4">
+                <h5 class="card-title mb-0 fw-semibold"><i class="bi bi-table"></i> Monthly Summary</h5>
+            </div>
+            <div class="card-body px-4 pb-4">
+                {% if monthly_details %}
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Month</th>
+                                <th class="text-end">Deposits</th>
+                                <th class="text-end">Withdrawals</th>
+                                <th class="text-end">Transfers</th>
+                                <th class="text-end">Count</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in monthly_details %}
+                            <tr>
+                                <td>{{ row.month }}</td>
+                                <td class="text-end text-success">₹{{ "{:,.0f}".format(row.deposits) }}</td>
+                                <td class="text-end text-danger">₹{{ "{:,.0f}".format(row.withdrawals) }}</td>
+                                <td class="text-end text-info">₹{{ "{:,.0f}".format(row.transfers) }}</td>
+                                <td class="text-end">{{ row.total_count }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">No monthly data available yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>
+    initAnalyticsCharts(
+        {{ balance_trends|safe }},
+        {{ monthly_analysis|safe }},
+        {{ type_breakdown|safe }}
+    );
+</script>
+{% endblock %}

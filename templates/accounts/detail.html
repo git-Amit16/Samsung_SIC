@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Account {{ account_no }}{% endblock %}
+{% block page_title %}{{ account.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-2">
+                <li class="breadcrumb-item"><a href="{{ url_for('accounts_list') }}">Accounts</a></li>
+                <li class="breadcrumb-item active">{{ account_no }}</li>
+            </ol>
+        </nav>
+        <h1 class="h2 fw-bold mb-1">{{ account.name }}</h1>
+        <p class="text-muted mb-0">Account No: <strong>{{ account_no }}</strong></p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('deposit', account=account_no) }}" class="btn btn-success"><i class="bi bi-plus-circle"></i> Deposit</a>
+        <a href="{{ url_for('withdraw', account=account_no) }}" class="btn btn-danger"><i class="bi bi-dash-circle"></i> Withdraw</a>
+        <a href="{{ url_for('transfer', **{'from': account_no}) }}" class="btn btn-info text-white"><i class="bi bi-send"></i> Transfer</a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 balance-highlight">
+            <div class="card-body text-center py-4">
+                <p class="text-muted mb-1">Current Balance</p>
+                <h2 class="display-5 fw-bold text-success mb-0">₹{{ "{:,.2f}".format(account.balance) }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <p class="text-muted mb-1">Total Transactions</p>
+                <h3 class="fw-bold mb-0">{{ account.history|length }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-body">
+                <p class="text-muted mb-1">Account Holder</p>
+                <h3 class="fw-bold mb-0">{{ account.name }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-white border-0 pt-4 px-4">
+        <h5 class="card-title mb-0 fw-semibold"><i class="bi bi-clock-history"></i> Transaction History</h5>
+    </div>
+    <div class="card-body px-4 pb-4">
+        {% if history %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Date & Time</th>
+                        <th>Type</th>
+                        <th>Details</th>
+                        <th class="text-end">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for txn in history %}
+                    <tr>
+                        <td class="text-muted small">{{ txn.date }}</td>
+                        <td><span class="badge txn-badge txn-{{ txn.type }}">{{ txn.type|capitalize }}</span></td>
+                        <td>
+                            {% if txn.type == 'transfer' %}
+                                {% if txn.from == account_no %}
+                                    Sent to <strong>{{ txn.to }}</strong>
+                                {% else %}
+                                    Received from <strong>{{ txn.from }}</strong>
+                                {% endif %}
+                            {% elif txn.note %}
+                                {{ txn.note }}
+                            {% else %}
+                                Account {{ txn.account }}
+                            {% endif %}
+                        </td>
+                        <td class="text-end fw-semibold
+                            {% if txn.type == 'deposit' or (txn.type == 'transfer' and txn.to == account_no) %}text-success
+                            {% elif txn.type == 'withdraw' or (txn.type == 'transfer' and txn.from == account_no) %}text-danger
+                            {% endif %}">
+                            {% if txn.type == 'deposit' or (txn.type == 'transfer' and txn.to == account_no) %}+{% elif txn.type == 'withdraw' or (txn.type == 'transfer' and txn.from == account_no) %}-{% endif %}
+                            ₹{{ "{:,.2f}".format(txn.amount) }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">No transactions for this account yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
